@@ -47,7 +47,7 @@ router.post('/ai/shortlist', async (req, res) => {
         }
 
         const candidatesText = candidates.map((c, index) => 
-            `${index + 1}. ${c.name} - Skills: ${c.skills.join(', ')} - Experience: ${c.experience} years - Bio: ${c.bio || 'N/A'}`
+            `ID: ${c._id} | Name: ${c.name} | Skills: ${c.skills.join(', ')} | Experience: ${c.experience} years | Bio: ${c.bio || 'N/A'}`
         ).join('\n');
 
         const prompt = `
@@ -60,7 +60,7 @@ router.post('/ai/shortlist', async (req, res) => {
         Format:
         [
             {
-                "candidateId": "mongo_id_of_candidate", // map from the candidate names you see
+                "candidateId": "THE EXACT ID STRING PROVIDED",
                 "name": "Candidate Name",
                 "aiScore": 85,
                 "aiRecommendation": "Detailed text explanation of why this candidate is suitable or not."
@@ -70,7 +70,7 @@ router.post('/ai/shortlist', async (req, res) => {
         `;
 
         const openRouterResponse = await axios.post("https://openrouter.ai/api/v1/chat/completions", {
-            model: "openai/gpt-3.5-turbo",
+            model: "openrouter/free", // uses whatever free model is currently available
             messages: [
                 {
                     role: "system",
@@ -101,7 +101,7 @@ router.post('/ai/shortlist', async (req, res) => {
         
         // merge with original candidates
         const finalCandidates = candidates.map(c => {
-            const aiData = parsedAIResult.find(r => r.name === c.name || r.candidateId === c._id);
+            const aiData = parsedAIResult.find(r => r.name === c.name || r.candidateId === c._id.toString());
             return {
                 ...c,
                 aiScore: aiData ? aiData.aiScore : null,
